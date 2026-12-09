@@ -1,0 +1,1 @@
+{"name":"codeflow-frontend","version":"1.0.0","private":true,"description":"Vanilla frontend preview for Codeflow","license":"ISC","author":"","type":"commonjs","main":"preview.js","scripts":{"start":"node preview.js"},"dependencies":{"dotenv":"^18.0.10"},"devDependencies":{},"engines":{"node":">=18"}}
