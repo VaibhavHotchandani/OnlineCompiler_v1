@@ -1,0 +1,55 @@
+-- MySQL 8.x. Create the database/user first (see README).
+CREATE TABLE IF NOT EXISTS users (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(80) NOT NULL,
+ email VARCHAR(254) NOT NULL UNIQUE,
+ password_hash VARCHAR(200) NOT NULL,
+ created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sessions (
+ token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+ user_id INT UNSIGNED NOT NULL,
+ expires_at DATETIME(3) NOT NULL,
+ created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+ INDEX idx_sessions_expiry(expires_at),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS snippets (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT UNSIGNED NOT NULL,
+ title VARCHAR(120) NOT NULL,
+ language VARCHAR(20) NOT NULL,
+ source_code MEDIUMTEXT NOT NULL,
+ stdin MEDIUMTEXT NOT NULL,
+ share_token CHAR(64) CHARACTER SET ascii COLLATE ascii_bin UNIQUE,
+ created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+ updated_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+ INDEX idx_snippets_user(user_id,id DESC),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS submissions (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT UNSIGNED NOT NULL,
+ title VARCHAR(120) NOT NULL,
+ language VARCHAR(20) NOT NULL,
+ source_code MEDIUMTEXT NOT NULL,
+ stdin MEDIUMTEXT NOT NULL,
+ stdout MEDIUMTEXT,
+ stderr MEDIUMTEXT,
+ compile_output MEDIUMTEXT,
+ status ENUM('queued','processing','success','error') NOT NULL DEFAULT 'queued',
+ verdict VARCHAR(100),
+ provider_started BOOLEAN NOT NULL DEFAULT FALSE,
+ judge0_token VARCHAR(128),
+ execution_time DECIMAL(12,6),
+ memory_used INT UNSIGNED,
+ created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+ updated_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+ INDEX idx_submissions_user(user_id,id DESC),
+ INDEX idx_submissions_pending(user_id,status),
+ INDEX idx_submissions_recovery(status,updated_at),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
